@@ -16,6 +16,13 @@ To build, step by step, a physics-based model of micro polishing with a complian
 4. Tool wear and feed compensation
 5. Closed-loop compensation from a simulated force signal
 
+## Key results
+
+- When the true wear rate differs from the assumed one (58 instead of 83 nm/min), open-loop compensation leaves a 12.7 nm depth variation, while force feedback keeps it at 0.3 nm.
+- Feed-only compensation cannot finish the 60 mm path if the tool wears faster than about 102 nm/min.
+- Feedback corrects a wrong wear rate, but not a wrong removal law, which needs calibration against measured removal.
+- The model reproduces the trends of the paper's wear test, but not all magnitudes (see Limitations).
+
 ## Repository structure
 
 ```
@@ -165,7 +172,7 @@ The paper states that the feed is decreased "with the same angular coefficient" 
 
 ### Calibration discrepancy
 
-With k from the square tests, the model predicts a wear-test depth of about 3.3 µm. Fig. 5a shows about 80 nm, a factor of **42**. At 20,000 rpm instead of the printed 2000 rpm, the factor would be about 4. Whether the printed value applies could not be determined, so both are reported. For this stage, k is recalibrated to the initial wear-test depth of 80 nm. The results below are about the relative change in depth, which does not depend on k.
+With k from the square tests, the model predicts a wear-test depth of about 3.3 µm. Fig. 5a shows about 80 nm, a factor of **42**. At 20,000 rpm instead of the printed 2000 rpm, the factor would be about 4. The model uses the printed value; the 20,000 rpm case is shown only as a sensitivity check. For this stage, k is recalibrated to the initial wear-test depth of 80 nm. The results below are about the relative change in depth, which does not depend on k.
 
 ### Results
 
@@ -176,7 +183,7 @@ With k from the square tests, the model predicts a wear-test depth of about 3.3 
 | Model-based feed moderation | 180 min | 0.5 nm | not tested |
 
 - The trend matches the paper. The size of the drift does not: the model predicts less than half of the measured value.
-- The linear law under-corrects, because removal falls faster than linearly with the offset. The remaining error scales approximately as (d/d0)^(n−1).
+- In this model, removal falls faster than linearly with the offset, so a linear feed law leaves a residual drift. This is consistent in direction with the residual error reported in the paper. The remaining error scales approximately as (d/d0)^(n−1).
 - Compensation slows the tool, so the same path takes longer. Beyond 120 min, the wear is extrapolated outside the paper's measured range.
 
 ![Wear test cross section](figures/stage4_cross_section.png)
@@ -216,7 +223,7 @@ To test the controllers against a removal law that differs from the model, the t
 
 - A first attempt tuned m so that the uncompensated drift equals the paper's 50 nm. This needed removal scaling as d^4.9, which would leave 49 nm after linear compensation instead of the measured 15 nm. So a much stronger offset sensitivity cannot explain the paper's data.
 - The ratio of the paper's two drift values, 50/15 = 3.33, depends only on the shape of the removal law, not on k or the depth level. Fitting this ratio gives a true law of about **d^1.31**, between the paper's linear assumption and Hertz (d^1.46).
-- To produce a 50 nm drift, this law needs an initial depth of about 200 nm, against about 80 nm read from Fig. 5a. This inconsistency is unresolved. Possible causes include the Z reference in Fig. 5a, the time-to-position mapping, or the initial stabilisation the paper mentions.
+- To produce a 50 nm drift, this law needs an initial depth of about 200 nm, against about 80 nm read from Fig. 5a. This inconsistency within the model is unresolved. It may come from how values were read from Fig. 5a, from the time-to-position mapping used here, or from the initial stabilisation the paper mentions.
 - With the true law d^1.31, the model-based controllers, which assume d^1.46, over-correct and leave about 10 nm. That is better than linear compensation (15 nm), but far from the ideal case.
 
 **Feedback corrects a wrong wear rate. It does not correct a wrong removal law. That requires calibration against measured removal.**
@@ -230,7 +237,7 @@ To test the controllers against a removal law that differs from the model, the t
 - The tool modulus is an apparent value, fitted at a/R = 0.5 and extrapolated to the 30 µm polishing offset. Hertz theory assumes a << R.
 - The tool tip is modelled as a homogeneous elastic sphere on a rigid flat. Viscoelasticity, stress relaxation and heating are not modelled.
 - No slurry, hydrodynamic or centrifugal effects.
-- The Preston constant from the square tests is inconsistent with the wear test by a factor of 42, at the printed spindle speed.
+- In this model, a single Preston constant does not fit both the square tests and the wear test (factor of 42 at the printed spindle speed).
 - Several values were read by eye from the paper's figures: the initial wear-test depth (80 nm) and the polished length (5 mm).
 - Wear is extrapolated beyond the 120 min measured in the paper.
 - The change in tip shape with wear is not modelled.
